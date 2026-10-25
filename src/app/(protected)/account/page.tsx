@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { FaUser } from "react-icons/fa";
-import { FiUser, FiMapPin, FiPackage } from "react-icons/fi";
+import { FiUser, FiMapPin, FiPackage, FiLogOut } from "react-icons/fi";
 import FrontendLayout from "@/components/layouts/FrontendLayout";
 import BreadCrumb from "@/components/ui/BreadCrumb";
 import Button from "@/components/ui/Button";
+import { logout } from "@/server-actions/Auth/logout";
 
 export default function AccountPage() {
   return (
@@ -55,6 +56,12 @@ export default function AccountPage() {
               <Link href="/account/orders">
                 <Button variant="outline" leftIcon={<FiPackage />}>My Orders</Button>
               </Link>
+            </div>
+
+            <div className="flex justify-center mt-4">
+              <Button onClick={logout} variant="outline" leftIcon={<FiLogOut />}>
+                Logout
+              </Button>
             </div>
           </div>
 

@@ -8,6 +8,10 @@ import { z } from "zod";
 import FrontendLayout from "@/components/layouts/FrontendLayout";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import { authClient } from "@/lib/auth-client";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import { signInWithGoogle } from "@/services/signinWithGoogle";
 
 const signinSchema = z.object({
   email: z.email("Please enter a valid email address."),
@@ -17,6 +21,7 @@ const signinSchema = z.object({
 type SignInFormValues = z.infer<typeof signinSchema>;
 
 export default function SigninPage() {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -30,7 +35,18 @@ export default function SigninPage() {
   });
 
   const onSubmit = async (data: SignInFormValues) => {
-    console.log(data);
+    // console.log(data);
+    const {error} = await authClient.signIn.email({
+		email:data.email,
+		password:data.password
+	});
+	if(error){
+		toast.error(error.message as string)
+		return
+	}
+
+	toast.success("Login Successful!")
+	router.replace("/account")
   };
 
   return (
@@ -68,6 +84,7 @@ export default function SigninPage() {
             </Button>
 
             <Button
+            onClick={signInWithGoogle}
               type="button"
               variant="outline"
               fullWidth

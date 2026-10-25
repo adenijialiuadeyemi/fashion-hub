@@ -8,6 +8,10 @@ import { z } from "zod";
 import FrontendLayout from "@/components/layouts/FrontendLayout";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import { authClient } from "@/lib/auth-client";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import { signInWithGoogle } from "@/services/signinWithGoogle";
 
 const signupSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters long."),
@@ -18,6 +22,7 @@ const signupSchema = z.object({
 type SignUpFormValues = z.infer<typeof signupSchema>;
 
 export default function SignupPage() {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -32,7 +37,17 @@ export default function SignupPage() {
   });
 
   const onSubmit = async (data: SignUpFormValues) => {
-    console.log(data);
+    // console.log(data);
+    const {error} = await authClient.signUp.email({
+      name: data.name,
+      email:data.email,
+      password: data.password
+    })
+    if (error){
+      toast.error(error.message as string)
+    }
+    toast.success("Registration Successful")
+    router.replace("/account")
   };
 
   return (
@@ -78,6 +93,7 @@ export default function SignupPage() {
             </Button>
 
             <Button
+            onClick={signInWithGoogle}
               type="button"
               variant="outline"
               fullWidth
