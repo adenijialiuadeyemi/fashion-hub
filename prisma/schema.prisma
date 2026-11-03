@@ -94,6 +94,7 @@ model Address {
 	street		String
 	city		String
 	state		String
+  country String
 	postalCode	String?
 	
 	isDefault	Boolean	@default(false)
