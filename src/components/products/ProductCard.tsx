@@ -1,15 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 
-interface DummyProduct {
-  id: number;
+interface Product {
+  id: string;
   name: string;
   image: string;
   price: number;
 }
 
 interface ProductCardProps {
-  product: DummyProduct;
+  product: Product;
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
