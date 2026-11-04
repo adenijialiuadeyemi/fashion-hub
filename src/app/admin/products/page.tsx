@@ -3,47 +3,14 @@ import Image from "next/image";
 import { FaTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
 import Button from "@/components/ui/Button";
+import { getProducts } from "@/server-actions/product/getProducts";
+import DeleteProductButton from "@/components/admin/DeleteProductButton";
 
-const products = [
-  {
-    id: 1,
-    name: "Classic Denim Jacket",
-    category: "Jackets",
-    price: 79.99,
-    stock: 18,
-    status: "Active",
-    image: "/images/product1.png",
-  },
-  {
-    id: 2,
-    name: "Premium Hoodie",
-    category: "Hoodies",
-    price: 59.99,
-    stock: 8,
-    status: "Active",
-    image: "/images/product2.png",
-  },
-  {
-    id: 3,
-    name: "Oversized T-Shirt",
-    category: "T-Shirts",
-    price: 34.99,
-    stock: 0,
-    status: "Out of Stock",
-    image: "/images/product3.png",
-  },
-  {
-    id: 4,
-    name: "Leather Sneakers",
-    category: "Shoes",
-    price: 99.99,
-    stock: 25,
-    status: "Active",
-    image: "/images/product4.png",
-  },
-];
+export const dynamic = "force-dynamic";
 
-export default function ProductsPage() {
+
+export default async function ProductsPage() {
+  const products = await getProducts();
   return (
     <section>
       {/* header */}
@@ -99,7 +66,7 @@ export default function ProductsPage() {
                   <td className="px-6 py-5">
                     <div className="flex items-center gap-4">
                       <Image
-                        src={product.image}
+                        src={product.images[0].imageUrl}
                         alt={product.name}
                         width={60}
                         height={70}
@@ -131,7 +98,7 @@ export default function ProductsPage() {
                   </td>
 
                   <td className="px-6 py-5">
-                    <FaTrashAlt className="text-destructive" />
+                   <DeleteProductButton productId={product.id} /> 
                   </td>
                 </tr>
               ))}
