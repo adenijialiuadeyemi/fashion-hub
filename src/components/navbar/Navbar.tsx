@@ -6,6 +6,7 @@ import { useState } from "react";
 import { IoBagOutline, IoClose, IoMenu, IoSearch } from "react-icons/io5";
 import { FaRegUser } from "react-icons/fa";
 import { useSearchStore } from "@/store/search-store";
+import CartCount from "./CartCount";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -18,8 +19,8 @@ export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
- 
-  const {openSearch} = useSearchStore();
+
+  const { openSearch } = useSearchStore();
 
   return (
     <header className="border-b border-border bg-background">
@@ -35,11 +36,10 @@ export default function Navbar() {
             const isActive = pathname === link.href;
             return (
               <Link
-                className={`relative text-sm font-medium uppercase transition-colors ${
-                  isActive
+                className={`relative text-sm font-medium uppercase transition-colors ${isActive
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"
-                }`}
+                  }`}
                 href={link.href}
                 key={link.href}
               >
@@ -53,7 +53,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2">
             {/* search */}
-            <button onClick={()=>openSearch()} className="rounded-full p-2 text-foreground transition-colors hover:bg-surface">
+            <button onClick={() => openSearch()} className="rounded-full p-2 text-foreground transition-colors hover:bg-surface">
               <IoSearch size={22} />
             </button>
 
@@ -68,10 +68,13 @@ export default function Navbar() {
             {/* cart badge */}
             <button
               onClick={() => router.push("/cart")}
-              className="rounded-full p-2 text-foreground transition-colors hover:bg-surface"
+              className="relative rounded-full p-2 text-foreground transition"
             >
               <IoBagOutline size={23} />
+
+              <CartCount />
             </button>
+
           </div>
 
           {/* mobile menu toggle */}

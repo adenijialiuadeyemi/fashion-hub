@@ -6,6 +6,8 @@ import { IoBagAddOutline } from "react-icons/io5";
 import BreadCrumb from "../ui/BreadCrumb";
 import Button from "../ui/Button";
 import { getProduct } from "@/server-actions/product/[productId]/get-product";
+import { useCartStore } from "@/store/cart-store";
+import toast from "react-hot-toast";
 
 
 const images = [
@@ -28,7 +30,7 @@ interface ProductPageComponentProps {
 }
 
 
-export default function ProductPageComponent({product,
+export default function ProductPageComponent({ product,
 }: ProductPageComponentProps) {
   const [selectedImage, setSelectedImage] = useState(
     product?.images[0]?.imageUrl ?? ""
@@ -41,6 +43,36 @@ export default function ProductPageComponent({product,
   );
 
   const isOutOfStock = (product?.stock ?? 0) === 0;
+
+  const { addToCart } = useCartStore()
+
+  const handleAddToCart = () => {
+
+    if ((product?.stock ?? 0) < 0) {
+      return toast.error("This product is out of stock.");
+    }
+
+    if (!product || !selectedColor || !selectedImage || !selectedSize) {
+      return toast.error("Please select a size and color.");
+    }
+
+    const cartKey = `${product.id}-${selectedSize}-${selectedColor.id}`;
+
+    addToCart({
+      cartKey,
+      productId: product.id,
+      name: product.name,
+      image: product.images[0].imageUrl ?? "",
+      price: product.price,
+      quantity: 1,
+      size: selectedSize,
+      color: selectedColor.name,
+    });
+
+    toast.success(`${product.name} added to cart`);
+  }
+
+
 
   return (
     <section className="py-12">
@@ -62,11 +94,10 @@ export default function ProductPageComponent({product,
                 key={image.id}
                 type="button"
                 onClick={() => setSelectedImage(image.imageUrl)}
-                className={`shrink-0 overflow-hidden rounded-xl border-2 transition ${
-                  selectedImage === image.imageUrl
-                    ? "border-primary"
-                    : "border-transparent"
-                }`}
+                className={`shrink-0 overflow-hidden rounded-xl border-2 transition ${selectedImage === image.imageUrl
+                  ? "border-primary"
+                  : "border-transparent"
+                  }`}
               >
                 <Image
                   src={image.imageUrl}
@@ -100,9 +131,8 @@ export default function ProductPageComponent({product,
           </p>
 
           <p
-            className={`mt-2 font-medium ${
-              isOutOfStock ? "text-red-600" : "text-green-600"
-            }`}
+            className={`mt-2 font-medium ${isOutOfStock ? "text-red-600" : "text-green-600"
+              }`}
           >
             {isOutOfStock
               ? "Out of Stock"
@@ -123,11 +153,10 @@ export default function ProductPageComponent({product,
                   key={size.id}
                   type="button"
                   onClick={() => setSelectedSize(size.size)}
-                  className={`flex h-11 w-11 items-center justify-center rounded-xl border transition ${
-                    selectedSize === size.size
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border hover:border-primary"
-                  }`}
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl border transition ${selectedSize === size.size
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border hover:border-primary"
+                    }`}
                 >
                   {size.size}
                 </button>
@@ -145,11 +174,10 @@ export default function ProductPageComponent({product,
                   key={color.id}
                   type="button"
                   onClick={() => setSelectedColor(color)}
-                  className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm transition ${
-                    selectedColor?.id === color.id
-                      ? "border-primary"
-                      : "border-border hover:border-primary"
-                  }`}
+                  className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm transition ${selectedColor?.id === color.id
+                    ? "border-primary"
+                    : "border-border hover:border-primary"
+                    }`}
                 >
                   <span
                     className="h-5 w-5 rounded-full border border-border"
@@ -179,6 +207,7 @@ export default function ProductPageComponent({product,
               className="w-full sm:w-[50%]"
               leftIcon={<IoBagAddOutline />}
               disabled={isOutOfStock}
+              onClick={handleAddToCart}
             >
               Add to Cart
             </Button>

@@ -8,56 +8,52 @@ import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import FrontendLayout from "@/components/layouts/FrontendLayout";
 import BreadCrumb from "@/components/ui/BreadCrumb";
 import Button from "@/components/ui/Button";
-
-const initialCartItems = [
-  {
-    id: 1,
-    name: "Classic Denim Jacket",
-    image: "/images/product1.png",
-    price: 79.99,
-    quantity: 1,
-    size: "M",
-    color: "Charcoal",
-  },
-  {
-    id: 2,
-    name: "Premium Hoodie",
-    image: "/images/product2.png",
-    price: 59.99,
-    quantity: 2,
-    size: "L",
-    color: "Brown",
-  },
-];
+import { useCartStore } from "@/store/cart-store";
+import { IoBagHandleOutline } from "react-icons/io5";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 export default function CartPage() {
   const router = useRouter();
-  const [cartItems, setCartItems] = useState(initialCartItems);
 
-  const updateQuantity = (id: number, change: number) => {
-    setCartItems((items) =>
-      items.map((item) =>
-        item.id === id
-          ? { ...item, quantity: Math.max(1, item.quantity + change) }
-          : item
-      )
-    );
-  };
+    const {
+  subtotal,
+  totalItems,
+  cartItems,
+  removeFromCart,
+  increaseQuantity,
+  decreaseQuantity,
+} = useCartStore();
 
-  const removeItem = (id: number) => {
-    setCartItems((items) => items.filter((item) => item.id !== id));
-  };
 
-  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
   const shipping = 0;
-  const tax = subtotal * 0.08;
-  const total = subtotal + shipping + tax;
+  const tax = subtotal() * 0.08;
+  const total = subtotal() + shipping + tax;
+
+  if (totalItems() === 0) {
+  return (
+    <FrontendLayout>
+      <section className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-6 text-center">
+        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-surface">
+          <IoBagHandleOutline size={48} className="text-muted-foreground" />
+        </div>
+
+        <h1 className="mt-8 text-3xl font-bold">Your cart is empty</h1>
+
+        <p className="mt-3 max-w-md text-muted-foreground">
+          You haven&apos;t added any products to your cart yet. Browse our
+          latest collection and start shopping.
+        </p>
+
+        <Link href="/shop" className="mt-8">
+          <Button>Continue Shopping</Button>
+        </Link>
+      </section>
+    </FrontendLayout>
+  );
+}
+
+  
 
   return (
     <FrontendLayout>
@@ -80,7 +76,7 @@ export default function CartPage() {
           <div className="space-y-6">
             {cartItems.map((item) => (
               <div
-                key={item.id}
+                key={item.cartKey}
                 className="flex flex-col gap-5 rounded-2xl border border-border p-5 transition hover:shadow-sm sm:flex-row"
               >
                 {/* product image */}
@@ -117,7 +113,7 @@ export default function CartPage() {
                     {/* quantity */}
                     <div className="flex items-center rounded-lg border border-border">
                       <button
-                        onClick={() => updateQuantity(item.id, -1)}
+                        onClick={() =>decreaseQuantity(item.cartKey)}
                         className="p-3 transition hover:bg-surface"
                         aria-label="Decrease quantity"
                       >
@@ -127,7 +123,7 @@ export default function CartPage() {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => updateQuantity(item.id, 1)}
+                        onClick={() => increaseQuantity(item.cartKey)}
                         className="p-3 transition hover:bg-surface"
                         aria-label="Increase quantity"
                       >
@@ -137,7 +133,7 @@ export default function CartPage() {
 
                     {/* remove */}
                     <button
-                      onClick={() => removeItem(item.id)}
+                      onClick={() => removeFromCart(item.cartKey)}
                       className="flex items-center gap-2 text-destructive transition hover:opacity-80"
                     >
                       <FiTrash2 />
@@ -156,11 +152,11 @@ export default function CartPage() {
             <div className="mt-8 space-y-4">
               <div className="flex justify-between">
                 <span>Items</span>
-                <span>{totalItems}</span>
+                <span>{totalItems()}</span>
               </div>
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span>{money(subtotal)}</span>
+                <span>{money(subtotal())}</span>
               </div>
               <div className="flex justify-between">
                 <span>Shipping</span>
