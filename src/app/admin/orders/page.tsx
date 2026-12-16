@@ -4,6 +4,8 @@ import { getAdminOrders } from "@/server-actions/order/getAdminOrders";
 import Link from "next/link";
 import { FiEye } from "react-icons/fi";
 
+export const dynamic = "force-dynamic"
+
 /* const orders = [
   {
     id: "#1001",

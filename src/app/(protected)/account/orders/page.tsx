@@ -6,6 +6,8 @@ import BreadCrumb from "@/components/ui/BreadCrumb";
 import { getOrders } from "@/server-actions/order/getOrders";
 import OrderStatusBadge from "@/components/ui/OrderStatusBadge";
 
+export const dynamic = "force-dynamic"
+
 /* const orders = [
   {
     id: "12345",

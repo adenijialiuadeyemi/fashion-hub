@@ -7,6 +7,8 @@ import Button from "@/components/ui/Button";
 import { getProfile } from "@/server-actions/user/getProfile";
 import { logout } from "@/server-actions/Auth/logout";
 
+export const dynamic = "force-dynamic"
+
 export default async function AccountPage() {
   const userProfile = await getProfile();
 
