@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import FrontendLayout from "@/components/layouts/FrontendLayout";
 import ProductPageComponent from "@/components/products/ProductPageComponent";
 import ProductPageSkeleton from "@/components/loading/skeletons/ProductPageSkeleton";
-import { getProduct } from "@/server-actions/product/[productId]/get-product";
+import { getProduct } from "@/server-actions/product/getProduct";
 
 
 interface ProductPageProps {

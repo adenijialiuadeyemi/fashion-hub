@@ -14,16 +14,17 @@ import { IoBagHandleOutline } from "react-icons/io5";
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 export default function CartPage() {
+
   const router = useRouter();
 
-    const {
-  subtotal,
-  totalItems,
-  cartItems,
-  removeFromCart,
-  increaseQuantity,
-  decreaseQuantity,
-} = useCartStore();
+  const {
+    subtotal,
+    totalItems,
+    cartItems,
+    removeFromCart,
+    increaseQuantity,
+    decreaseQuantity,
+  } = useCartStore();
 
 
   const shipping = 0;
@@ -31,29 +32,29 @@ export default function CartPage() {
   const total = subtotal() + shipping + tax;
 
   if (totalItems() === 0) {
-  return (
-    <FrontendLayout>
-      <section className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-6 text-center">
-        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-surface">
-          <IoBagHandleOutline size={48} className="text-muted-foreground" />
-        </div>
+    return (
+      <FrontendLayout>
+        <section className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-6 text-center">
+          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-surface">
+            <IoBagHandleOutline size={48} className="text-muted-foreground" />
+          </div>
 
-        <h1 className="mt-8 text-3xl font-bold">Your cart is empty</h1>
+          <h1 className="mt-8 text-3xl font-bold">Your cart is empty</h1>
 
-        <p className="mt-3 max-w-md text-muted-foreground">
-          You haven&apos;t added any products to your cart yet. Browse our
-          latest collection and start shopping.
-        </p>
+          <p className="mt-3 max-w-md text-muted-foreground">
+            You haven&apos;t added any products to your cart yet. Browse our
+            latest collection and start shopping.
+          </p>
 
-        <Link href="/shop" className="mt-8">
-          <Button>Continue Shopping</Button>
-        </Link>
-      </section>
-    </FrontendLayout>
-  );
-}
+          <Link href="/shop" className="mt-8">
+            <Button>Continue Shopping</Button>
+          </Link>
+        </section>
+      </FrontendLayout>
+    );
+  }
 
-  
+
 
   return (
     <FrontendLayout>
@@ -113,7 +114,7 @@ export default function CartPage() {
                     {/* quantity */}
                     <div className="flex items-center rounded-lg border border-border">
                       <button
-                        onClick={() =>decreaseQuantity(item.cartKey)}
+                        onClick={() => decreaseQuantity(item.cartKey)}
                         className="p-3 transition hover:bg-surface"
                         aria-label="Decrease quantity"
                       >

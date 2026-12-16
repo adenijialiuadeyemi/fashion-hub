@@ -11,6 +11,20 @@ import FrontendLayout from "@/components/layouts/FrontendLayout";
 import BreadCrumb from "@/components/ui/BreadCrumb";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import { getProfile } from "@/server-actions/user/getProfile";
+import { useRouter } from "next/navigation";
+import { placeOrder } from "@/server-actions/order/placeOrder";
+import { PaymentMethod } from "@/generated/prisma/enums";
+import toast from "react-hot-toast";
+import { useCartStore } from "@/store/cart-store";
+import { createStripeCheckoutSession } from "@/server-actions/order/createStripeCheckoutSession";
+
+
+interface CheckoutPageComponentProps {
+  user: Awaited<ReturnType<typeof getProfile>>;
+}
+
+const money = (n: number) => `$${n.toFixed(2)}`;
 
 /* ---------- validation ---------- */
 
@@ -21,14 +35,15 @@ const checkoutSchema = z.object({
   phone: z.string().min(10, "Please enter a valid phone number."),
   state: z.string().min(2, "State is required."),
   city: z.string().min(2, "City is required."),
-  address: z.string().min(5, "Street address is required."),
+  street: z.string().min(5, "Street address is required."),
+  country: z.string().min(3, "Country is required."),
 });
 
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 
 /* ---------- order data ---------- */
 
-const orderItems = [
+/* const orderItems = [
   {
     id: 1,
     name: "Classic Denim Jacket",
@@ -45,15 +60,13 @@ const orderItems = [
   },
 ];
 
-const money = (n: number) => `$${n.toFixed(2)}`;
-
 const subtotal = orderItems.reduce(
   (sum, item) => sum + item.price * item.quantity,
   0
 );
 const shipping = 0;
-const tax = subtotal * 0.08;
-const total = subtotal + shipping + tax;
+const tax = subtotal * 0.05;
+const total = subtotal + shipping + tax; 
 
 /* ---------- small pieces ---------- */
 
@@ -76,17 +89,15 @@ function PaymentOption({
     <button
       type="button"
       onClick={onSelect}
-      className={`flex w-full items-center rounded-xl border p-5 text-left transition ${
-        selected
+      className={`flex w-full items-center rounded-xl border p-5 text-left transition ${selected
           ? "border-primary bg-primary/5"
           : "border-border hover:border-primary"
-      }`}
+        }`}
     >
       <div className="flex items-center gap-4">
         <div
-          className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
-            selected ? "border-primary" : "border-border"
-          }`}
+          className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${selected ? "border-primary" : "border-border"
+            }`}
         >
           {selected && <div className="h-2.5 w-2.5 rounded-full bg-primary" />}
         </div>
@@ -104,32 +115,109 @@ function PaymentOption({
 
 /* ---------- page ---------- */
 
-export default function CheckoutPageComponent() {
+export default function CheckoutPageComponent({ user }: CheckoutPageComponentProps) {
+  const address = user?.addresses[0];
+
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "stripe">("cod");
+
+  const router = useRouter()
+
+  const { clearCart, cartItems, subtotal } = useCartStore()
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
-      state: "",
-      city: "",
-      address: "",
+      firstName: address?.firstName || "",
+      lastName: address?.lastName || "",
+      email: user?.email || "",
+      phone: user?.phone || "",
+      state: address?.state || "",
+      city: address?.city || "",
+      street: address?.street || "",
+      country: address?.country || "",
     },
   });
 
   const onSubmit = async (data: CheckoutFormValues) => {
-    console.log({
+    /* console.log({
       ...data,
       paymentMethod,
-    });
-  };
+    }); */
+
+    // pay with cash on delivery
+    if (paymentMethod === "cod") {
+      const result = await placeOrder({
+        paymentMethod: PaymentMethod.CASH_ON_DELIVERY,
+
+        shippingAddress: {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          phone: data.phone,
+          street: data.street,
+          city: data.city,
+          state: data.state,
+          country: data.country,
+        },
+
+        cartItems: cartItems.map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          size: item.size,
+          color: item.color,
+        })),
+      });
+
+      if (!result.success) {
+        return toast.error(result.message as string);
+      }
+
+      toast.success("Order placed successfully.");
+
+      clearCart();
+
+      router.push(`/account/orders/${result.orderNumber}`);
+      return;
+    }
+
+    //continue to stripe
+const result = await createStripeCheckoutSession({
+  shippingAddress: {
+    firstName: data.firstName,
+    lastName: data.lastName,
+    phone: data.phone,
+    street: data.street,
+    city: data.city,
+    state: data.state,
+    country: data.country,
+  },
+
+  cartItems: cartItems.map((item) => ({
+    productId: item.productId,
+    quantity: item.quantity,
+    size: item.size,
+    color: item.color,
+  })),
+})
+
+if (!result.success) {
+  return toast.error(result.message as string)
+}
+
+if (!result.url) {
+  return toast.error("Unable to start Stripe checkout.")
+}
+
+router.push(result.url)
+
+};
+
+const shipping = 0;
+const tax = subtotal() * 0.05;
+const total = subtotal() + shipping + tax; 
 
   return (
     <FrontendLayout>
@@ -195,13 +283,19 @@ export default function CheckoutPageComponent() {
                   {...register("city")}
                   error={errors.city?.message}
                 />
+                <Input
+                  label="Country"
+                  placeholder="USA"
+                  {...register("country")}
+                  error={errors.country?.message}
+                />
                 <div className="md:col-span-2">
                   <Input
                     label="Street Address"
                     placeholder="No 11 ....."
                     variant="textarea"
-                    {...register("address")}
-                    error={errors.address?.message}
+                    {...register("street")}
+                    error={errors.street?.message}
                   />
                 </div>
               </div>
@@ -235,8 +329,8 @@ export default function CheckoutPageComponent() {
             <h2 className="text-2xl font-bold">Order Summary</h2>
 
             <div className="mt-6 space-y-6">
-              {orderItems.map((item) => (
-                <div key={item.id} className="flex gap-4">
+              {cartItems.map((item) => (
+                <div key={item.cartKey} className="flex gap-4">
                   <Image
                     src={item.image}
                     alt={item.name}
@@ -264,7 +358,7 @@ export default function CheckoutPageComponent() {
             <div className="mt-8 space-y-4">
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span>{money(subtotal)}</span>
+                <span>{money(subtotal())}</span>
               </div>
               <div className="flex justify-between">
                 <span>Shipping</span>
@@ -281,9 +375,19 @@ export default function CheckoutPageComponent() {
               </div>
             </div>
 
-            <Button type="submit" fullWidth className="mt-8">
-              {paymentMethod === "cod" ? "Place Order" : "Continue to Stripe"}
+            <Button
+              fullWidth
+              disabled={isSubmitting}
+              className="mt-8"
+              onClick={() => router.push("/checkout")}
+            >
+              {isSubmitting
+                ? "Processing..."
+                : paymentMethod === "stripe"
+                  ? "Continue to Stripe"
+                  : "Place Order"}
             </Button>
+
 
             <Link
               href="/shop"

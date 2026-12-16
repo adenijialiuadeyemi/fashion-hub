@@ -5,7 +5,7 @@ import Image from "next/image";
 import { IoBagAddOutline } from "react-icons/io5";
 import BreadCrumb from "../ui/BreadCrumb";
 import Button from "../ui/Button";
-import { getProduct } from "@/server-actions/product/[productId]/get-product";
+import { getProduct } from "@/server-actions/product/getProduct";
 import { useCartStore } from "@/store/cart-store";
 import toast from "react-hot-toast";
 
