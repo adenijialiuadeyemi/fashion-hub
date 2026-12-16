@@ -10,21 +10,21 @@ import { useCartStore } from "@/store/cart-store";
 import toast from "react-hot-toast";
 
 
-const images = [
+/* const images = [
   "/images/gallery1.png",
   "/images/gallery2.png",
   "/images/gallery3.png",
   "/images/gallery4.png",
-];
+]; */
 
-const sizes = ["S", "M", "L", "XL"];
+/* const sizes = ["S", "M", "L", "XL"];
 
 const colors = [
   { name: "Charcoal", value: "#2b2f3a" },
   { name: "Brown", value: "#8b5a2b" },
   { name: "Cream", value: "#f5f1e8" },
 ];
-
+ */
 interface ProductPageComponentProps {
   product: Awaited<ReturnType<typeof getProduct>>;
 }

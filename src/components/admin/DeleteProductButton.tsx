@@ -35,6 +35,7 @@ export default function DeleteProductButton({
       toast.success(result.message);
       router.refresh();
     } catch (error) {
+      console.error("Delete Product Error:", error);
       toast.error("Something went wrong.");
     } finally {
       setDeleting(false);

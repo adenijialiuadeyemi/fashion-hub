@@ -9,6 +9,7 @@ import { Category, ProductType, Size } from "@/generated/prisma/enums";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 const availableSizes: Size[] = [
   Size.XS,
@@ -185,10 +186,12 @@ export default function AddProductPage() {
             <div key={index}>
               {images[index] ? (
                 <div className="relative aspect-square overflow-hidden rounded-xl border border-border">
-                  <img
+                  <Image
                     src={URL.createObjectURL(images[index])}
                     alt="selected image"
-                    className="h-full w-full object-cover"
+                    fill
+                    unoptimized
+                    className="object-cover"
                   />
 
                   <button
@@ -284,8 +287,8 @@ export default function AddProductPage() {
                 type="button"
                 onClick={() => toggleSize(size)}
                 className={`h-11 w-16 rounded-lg border font-medium transition ${selected
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border hover:border-primary hover:bg-primary/5"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border hover:border-primary hover:bg-primary/5"
                   }`}
               >
                 {size}
@@ -309,8 +312,8 @@ export default function AddProductPage() {
                 type="button"
                 onClick={() => toggleColor(color.name)}
                 className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition ${selected
-                    ? "border-primary bg-primary/5"
-                    : "border-border hover:border-primary"
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary"
                   }`}
               >
                 <span
@@ -342,7 +345,7 @@ export default function AddProductPage() {
       </section>
 
       <div className="flex justify-end">
-        <Button disabled={isSubmitting}>{isSubmitting ? "Saving Product...": "Save Product"}</Button>
+        <Button disabled={isSubmitting}>{isSubmitting ? "Saving Product..." : "Save Product"}</Button>
       </div>
     </form>
   );

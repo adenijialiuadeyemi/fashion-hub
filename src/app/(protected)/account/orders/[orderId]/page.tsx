@@ -4,8 +4,11 @@ import { FiArrowLeft, FiCreditCard, FiMapPin, FiPackage } from "react-icons/fi";
 import FrontendLayout from "@/components/layouts/FrontendLayout";
 import BreadCrumb from "@/components/ui/BreadCrumb";
 import Button from "@/components/ui/Button";
+import { notFound } from "next/navigation";
+import { getOrder } from "@/server-actions/order/getOrder";
+import OrderStatusBadge from "@/components/ui/OrderStatusBadge";
 
-const order = {
+/* const order = {
   id: "ORD-8FK2P9",
   createdAt: "July 27, 2026",
   status: "Pending",
@@ -44,11 +47,26 @@ const order = {
       price: 119.98,
     },
   ],
-};
+}; */
+
+interface OrderProps {
+  params: Promise<{
+    orderId: string
+  }>
+}
+
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
-export default function OrderPage() {
+export default async function OrderPage({ params }: OrderProps) {
+  const { orderId } = await params
+
+  const order = await getOrder(orderId)
+
+  if (!order){
+	notFound();
+  }
+
   return (
     <FrontendLayout>
       <section className="mx-auto max-w-6xl py-12">
@@ -57,7 +75,7 @@ export default function OrderPage() {
             { label: "Home", href: "/" },
             { label: "Account", href: "/account" },
             { label: "Orders", href: "/account/orders" },
-            { label: order.id },
+            { label: order.orderNumber},
           ]}
         />
 
@@ -70,15 +88,13 @@ export default function OrderPage() {
               </Button>
             </Link>
 
-            <h2 className="text-3xl font-bold">{order.id}</h2>
-            <p className="text-muted-foreground mt-2 text-sm">
-              Placed on {order.createdAt}
-            </p>
+            <h2 className="text-3xl font-bold">{order.orderNumber}</h2>
+            <p className="mt-2 text-muted-foreground text-sm">
+  Placed on {order.createdAt.toLocaleDateString()}
+</p>
           </div>
 
-          <span className="w-fit rounded-full bg-yellow-100 px-4 py-2 text-sm font-semibold text-yellow-700 capitalize">
-            {order.status}
-          </span>
+          <OrderStatusBadge status={order.status} />
         </div>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[2fr_1fr]">

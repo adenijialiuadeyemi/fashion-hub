@@ -1,7 +1,5 @@
 import FrontendLayout from "@/components/layouts/FrontendLayout";
 import FilterOptions from "@/components/shop/FilterOptions";
-import ProductCard from "@/components/products/ProductCard";
-import { dummyShopProducts } from "@/constants/dummyProducts";
 import { Suspense } from "react";
 import ProductCardSkeleton from "@/components/loading/skeletons/ProductCardSkeleton";
 import ShopProducts from "@/components/shop/ShopProducts";

@@ -1,7 +1,9 @@
 import Image from "next/image";
-import Button from "@/components/ui/Button";
+import { notFound } from "next/dist/client/components/navigation";
+import { getAdminOrder } from "@/server-actions/order/getAdminOrder";
+import OrderStatusCard from "@/components/order/OrderStatusCard";
 
-const products = [
+/* const products = [
   {
     id: 1,
     name: "Classic Denim Jacket",
@@ -18,23 +20,37 @@ const products = [
     price: 59.99,
     image: "/images/product2.png",
   },
-];
+]; */
+
+interface OrderDetailsPageProps {
+  params: Promise<{
+    orderId: string
+  }>
+}
 
 export default async function OrderPage({
   params,
-}: {
-  params: Promise<{ orderId: string }>;
-}) {
+}: OrderDetailsPageProps) {
   const { orderId } = await params;
-  const displayId = decodeURIComponent(orderId);
+  /*  const displayId = decodeURIComponent(orderId); */
+  const order = await getAdminOrder(Number(orderId))
+
+  if (!order) {
+    notFound()
+  }
 
   return (
     <section>
       {/* header */}
       <div>
-        <h2 className="text-3xl font-semibold">Order {displayId}</h2>
+        <h2 className="text-3xl font-semibold">Order #{order.orderNumber}</h2>
 
-        <p className="mt-2 text-muted-foreground">Placed on July 17, 2026</p>
+        <p className="mt-2 text-muted-foreground">
+          Placed on{" "}
+          {new Intl.DateTimeFormat("en-US", {
+            dateStyle: "long",
+          }).format(order.createdAt)}
+        </p>
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr]">
@@ -47,25 +63,27 @@ export default async function OrderPage({
             <div className="mt-6 grid gap-6 md:grid-cols-2">
               <div>
                 <p className="text-sm text-muted-foreground">Name</p>
-                <p className="mt-1 font-medium">Jane Doe</p>
+                <p className="mt-1 font-medium">{order.customer.name}</p>
               </div>
 
               <div>
                 <p className="text-sm text-muted-foreground">Email</p>
-                <p className="mt-1 font-medium">Jane@gmail.com</p>
+                <p className="mt-1 font-medium">{order.customer.email}</p>
               </div>
 
               <div>
                 <p className="text-sm text-muted-foreground">Phone</p>
-                <p className="mt-1 font-medium">+1551515151</p>
+                <p className="mt-1 font-medium">{order.customer.phone}</p>
               </div>
 
               <div>
                 <p className="text-sm text-muted-foreground">Address</p>
                 <p className="mt-1 font-medium">
-                  25 Main Street,
+                  {order.address.street}
                   <br />
-                  New York, USA
+                  {order.address.city}, {order.address.state}
+                  <br />
+                  {order.address.country}
                 </p>
               </div>
             </div>
@@ -78,7 +96,7 @@ export default async function OrderPage({
             </div>
 
             <div className="divide-y divide-border">
-              {products.map((product) => (
+              {order.items.map((product) => (
                 <div
                   key={product.id}
                   className="flex items-center gap-5 py-6"
@@ -115,23 +133,7 @@ export default async function OrderPage({
         {/* right side */}
         <div className="space-y-8">
           {/* status */}
-          <div className="rounded-2xl border border-border bg-background p-6">
-            <h2 className="text-lg font-semibold">Customer Order Status</h2>
-
-            <div className="mt-6">
-              <label className="mb-2 block text-sm font-medium">Status</label>
-
-              <select className="h-12 w-full rounded-lg border border-border bg-background px-4 outline-none focus:border-primary">
-                <option>Pending</option>
-                <option>Processing</option>
-                <option>Shipped</option>
-                <option>Delivered</option>
-                <option>Cancelled</option>
-              </select>
-            </div>
-
-            <Button className="mt-6 w-full">Update Order</Button>
-          </div>
+          <OrderStatusCard status={order.status} orderId={order.id} />
 
           {/* summary */}
           <div className="rounded-2xl border border-border bg-background p-6">
@@ -140,22 +142,22 @@ export default async function OrderPage({
             <div className="mt-6 space-y-4">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span>$555</span>
+                <span>${order.subtotal.toFixed(2)}</span>
               </div>
 
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
-                <span>$555</span>
+                <span>${order.shipping.toFixed(2)}</span>
               </div>
 
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Tax</span>
-                <span>$555</span>
+                <span>${order.tax.toFixed(2)}</span>
               </div>
 
               <div className="flex justify-between border-t border-border pt-4 text-lg font-semibold">
                 <span>Total</span>
-                <span>$5000</span>
+                <span>${order.total.toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -166,12 +168,12 @@ export default async function OrderPage({
 
             <div className="mt-5 flex items-center justify-between">
               <span className="text-muted-foreground">Method</span>
-              <span>Stripe</span>
+              <span>{order.paymentMethod}</span>
             </div>
 
             <div className="mt-5 flex items-center justify-between">
               <span className="text-muted-foreground">Status</span>
-              <span>Paid</span>
+              <span>{order.paymentStatus}</span>
             </div>
           </div>
         </div>

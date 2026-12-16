@@ -5,7 +5,6 @@ interface ProductCardSkeletonProps {
 
 export default function ProductCardSkeleton({
   number,
-  shop,
 }: ProductCardSkeletonProps) {
   return (
     <div className="my-10 grid grid-cols-2 gap-6  md:grid-cols-4 lg:grid-cols-5">

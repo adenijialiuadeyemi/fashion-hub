@@ -26,6 +26,7 @@ export async function POST(req: Request) {
       process.env.STRIPE_WEBHOOK_SECRET!
     )
   } catch (error) {
+    console.error("Stripe Webhook Error:", error)
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 })
   }
 

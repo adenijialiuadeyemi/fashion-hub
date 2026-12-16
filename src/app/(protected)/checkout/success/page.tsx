@@ -57,7 +57,7 @@ export default function SuccessPage() {
           <h2 className="mt-6 text-3xl font-bold">Payment Received</h2>
 
           <p className="mt-4 text-muted-foreground">
-            Your payment was successful, but we're still finalizing your order.
+            Your payment was successful, but we&apos;re still finalizing your order.
             This usually only takes a few more seconds.
           </p>
 

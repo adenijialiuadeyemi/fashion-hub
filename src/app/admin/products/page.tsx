@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { FaTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import { getProducts } from "@/server-actions/product/getProducts";
