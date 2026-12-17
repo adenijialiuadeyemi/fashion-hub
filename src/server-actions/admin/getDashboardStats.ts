@@ -2,7 +2,7 @@ import { prisma } from "@/app/database/db";
 
 export async function getDashboardStats() {
   try {
-    const [totalUsers, totalProducts, totalOrders] = await prisma.$transaction([
+    const [totalUsers, totalProducts, totalOrders] = await Promise.all([
       prisma.user.count(),
       prisma.product.count(),
       prisma.order.count(),
